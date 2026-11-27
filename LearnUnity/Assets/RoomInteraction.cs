@@ -7,10 +7,14 @@ public class RoomInteraction : MonoBehaviour
     public float openAngle = 90f; // The angle the door opens.
     private bool doorIsOpen = false; // The door starts closed.
 
+    public Transform lightSwitch;
+    public Light roomLight;
+    public Transform switchLever;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+
     }
 
     // Update is called once per frame
@@ -34,13 +38,31 @@ public class RoomInteraction : MonoBehaviour
 
         if (target.IsChildOf(doorPivot))
         {
-            doorPivot.Rotate(0f, -openAngle, 0f, Space.Self);
-            doorIsOpen = false;
+            if (doorIsOpen)
+            {
+                doorPivot.Rotate(0f, openAngle, 0f, Space.Self); // -openAngle changes direction of door opening.
+                doorIsOpen = false;
+            }
+            else
+            {
+                doorPivot.Rotate(0f, -openAngle, 0f, Space.Self);
+                doorIsOpen = true;
+            }
         }
-        else
+
+        if (target.IsChildOf(lightSwitch))
         {
-            doorPivot.Rotate(0f, openAngle, 0f, Space.Self);
-            doorIsOpen = true;
+            if (roomLight.enabled)
+            {
+                roomLight.enabled = false;
+                switchLever.Rotate(0f, 0f, openAngle, Space.Self);
+            }
+            else
+            {
+                switchLever.Rotate(0f, 0f, -openAngle, Space.Self);
+                roomLight.enabled = true;
+            }
+            return;
         }
     }
 }
